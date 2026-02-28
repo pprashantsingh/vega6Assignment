@@ -1,0 +1,147 @@
+<div class="card p-3 mb-4">
+  <h5 *ngIf="!isEditMode">Add Blog</h5>
+  <h5 *ngIf="isEditMode">Update Blog</h5>
+
+  <form [formGroup]="blogForm">
+
+    <input type="text" formControlName="title" class="form-control mb-2" placeholder="Title">
+
+    <div *ngIf="blogForm.get('title')?.touched && blogForm.get('title')?.invalid" class="text-danger mb-2">
+      Title is required
+    </div>
+
+    <textarea formControlName="description" class="form-control mb-2" placeholder="Description"></textarea>
+
+    <div *ngIf="blogForm.get('description')?.touched && blogForm.get('description')?.invalid" class="text-danger mb-2">
+      Description is required
+    </div>
+
+    <input type="file" (change)="onFileSelect($event)" class="form-control mb-2">
+
+    <div *ngIf="blogForm.get('image')?.touched && blogForm.get('image')?.invalid" class="text-danger mb-2">
+      Image is required
+    </div>
+
+    <button type="submit" class="btn btn-primary" [disabled]="blogForm.invalid" (click)="addBlog()" *ngIf="!isEditMode">
+      Save
+    </button>
+    <button type="submit" class="btn btn-primary" (click)="updateBlog()" *ngIf="isEditMode">
+      Update
+    </button>
+
+  </form>
+</div>
+
+
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Image</th>
+      <th>Description</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr *ngFor="let blog of blogs">
+      <td>{{blog.title}}</td>
+      <td>
+        <img [src]="'http://localhost:5000/uploads/' + blog.image" width="60">
+      </td>
+      <td>{{blog.description | slice:0:50}}</td>
+      <td>
+        <button class="btn btn-info btn-sm" (click)="Edit(blog)">
+          edit
+        </button> &nbsp;
+        <button class="btn btn-danger btn-sm" (click)="deleteBlog(blog._id)">
+          Delete
+        </button> &nbsp;
+        <button class="btn btn-info btn-sm" (click)="viewBlog(blog)" data-bs-toggle="modal" data-bs-target="#blogModal">
+          View
+        </button>&nbsp;
+        <button class="btn btn-success btn-sm" (click)="CommentBlog(blog)" data-bs-toggle="modal"
+          data-bs-target="#commentModal">
+          Comment
+        </button>
+
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+
+<div class="modal fade" id="blogModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">{{ selectedBlog?.title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <p>{{ selectedBlog?.description }}</p>
+
+        <img *ngIf="selectedBlog?.image" [src]="'http://localhost:5000/uploads/' + selectedBlog?.image" height="20%"
+          width="20%" class="img-fluid rounded">
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+
+<div class="modal fade" id="commentModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Comments - {{ selectedBlogForComment?.title }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <div *ngFor="let comment of selectedBlogForComment?.comments">
+          <div class="border p-2 mb-2 rounded">
+            <strong>User</strong>
+            <p>{{ comment.message }}</p>
+            <button class="btn btn-link btn-sm" (click)="comment.showReplyBox = !comment.showReplyBox">
+              Reply
+            </button>
+            <div *ngIf="comment.showReplyBox" class="mt-2">
+              <input type="text" [(ngModel)]="replyText" class="form-control mb-2" placeholder="Write reply">
+              <button class="btn btn-success btn-sm" (click)="addReply(comment._id)">
+                Submit Reply
+              </button>
+            </div>
+            <div *ngFor="let reply of comment.replies" class="ms-4 mt-2 p-2 bg-light rounded">
+              <strong>Reply</strong>
+              <p>{{ reply.message }}</p>
+            </div>
+          </div>
+        </div>
+        <hr>
+
+        <div class="mb-3">
+          <textarea class="form-control" [(ngModel)]="commentText" placeholder="Write your comment"></textarea>
+          <button class="btn btn-primary btn-sm mt-2" (click)="addComment()">
+            Add Comment
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

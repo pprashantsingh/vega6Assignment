@@ -1,0 +1,20 @@
+<div class="container mt-5">
+    <h3 class="text-center mb-3">Register</h3>
+  <form [formGroup]="registerForm">
+    <input type="email"  class="form-control mb-3" placeholder="Email" formControlName="email">
+    <div *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid"
+         class="text-danger mb-2">
+      Valid Email Required
+    </div>
+    <input type="password"  class="form-control mb-3" placeholder="Password" formControlName="password">
+    <div *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid"
+         class="text-danger mb-2">
+      Password Minimum 6 Characters Required
+    </div>
+    <input type="file" (change)="onFileSelect($event)" class="form-control mb-3">
+    <button class="btn btn-primary w-100" (click)="registerUser()">Register</button>
+    <div class="text-center mt-3">
+      <a routerLink="/">Back</a>
+    </div>
+  </form>
+</div>
